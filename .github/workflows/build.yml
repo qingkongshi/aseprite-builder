@@ -1,6 +1,11 @@
 ﻿name: Build Aseprite
 on:
   workflow_dispatch:
+    inputs:
+      verify_only:
+        description: 'Build and upload artifact without publishing a release'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -47,7 +52,7 @@ jobs:
       - name: Download & Extract Skia
         shell: powershell
         run: |
-          Invoke-WebRequest -Uri "https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Windows-Release-x64.zip" -OutFile "skia.zip" -UseBasicParsing
+          Invoke-WebRequest -Uri "https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Windows-Release-x64.zip" -OutFile "skia.zip" -UseBasicParsing
           mkdir skia -Force
           Expand-Archive -Force "skia.zip" "skia"
           Write-Host "Skia extracted successfully"
@@ -120,7 +125,7 @@ jobs:
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
-        if: success()
+        if: success() && !inputs.verify_only
         with:
           tag_name: ${{ env.ASE_VER }}
           name: Aseprite ${{ env.ASE_VER }}
